@@ -96,3 +96,35 @@ If you need help with anything then please connect with the community!
 3. Verify you're still having the issue
 4. File an issue in this Github Repository (being sure to fill out every provided field)
 
+
+
+## Lyons scale fork
+
+This branch is based on upstream Home Assistant integration 0.1.44 and subsequent
+upstream main changes. It retains upstream's rejected-token reauthentication and
+rate-limit handling, and adds an on-demand **Reconfigure** action to the existing
+Wyze entry. Enter the same account with its current password, Key ID and API key,
+and complete 2FA if prompted. Credentials are committed only after sign-in
+succeeds. No entry or entity needs to be removed.
+
+Scale support adapts [armedad's integration PR #895](https://github.com/SecKatie/ha-wyzeapi/pull/895)
+and [library PR #311](https://github.com/SecKatie/wyzeapy/pull/311). The fork pins
+its companion library to a specific commit. It keeps the previous fork's
+`<scale MAC>.<member ID>.<metric>` identity and existing measurement units.
+It adds a last-measured timestamp, a Refresh button, and optional protein, BMR
+and heart-rate entities. No history import, entity rename, or recorder migration
+is performed.
+
+### First live upgrade
+
+1. Verify HA Core is at least 2026.11. Make a backup that includes the Wyze
+   integration, entity registry and history (backup the recorder database
+   separately if it is external). Record your current scale entity IDs and
+   exact installed Wyze fork revision; don't remove the config entry or devices.
+2. Install this revision of the **Lyons fork** over the existing custom
+   integration and restart HA. Use **Settings → Devices & services → Wyze →
+   ⋮ → Reconfigure** on the existing entry if the credentials need replacing.
+3. Compare the existing scale entity IDs and pre-upgrade History with your
+   snapshot. Use Refresh and verify a new reading lands on the same entity.
+   If setup fails or an existing entity changes, stop and roll back the
+   integration/companion dependency; don't delete the entity or clear history.

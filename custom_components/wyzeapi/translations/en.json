@@ -14,6 +14,16 @@
             "unknown": "Unexpected error"
         },
         "step": {
+            "reconfigure": {
+                "title": "Update Wyze credentials",
+                "description": "Use the same Wyze account. Enter the current password, Key ID, and API key.",
+                "data": {
+                    "username": "Email",
+                    "password": "Password",
+                    "key_id": "Keyid",
+                    "api_key": "Apikey"
+                }
+            },
             "user": {
                 "title": "Enter Wyze Login Credentials",
                 "data": {

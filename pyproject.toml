@@ -4,7 +4,7 @@
 
 [project]
 name = "ha-wyzeapi"
-version = "0.1.44"
+version = "0.1.45"
 description = "A Home Assistant integration for Wyze devices"
 authors = [{ name = "Katie Mulliken", email = "katie@mulliken.net" }]
 license = { text = "Apache-2.0" }
@@ -13,13 +13,16 @@ requires-python = ">=3.14.2,<3.15"
 
 dependencies = [
     "homeassistant>=2026.11.0",
-    "wyzeapy>=0.9.3,<0.10.0",
+    "wyzeapy @ git+https://github.com/lyonsad/wyzeapy.git@05cff779c51eca2f39ebe6abce6627a8b9c917e6",
     "websockets",
 ]
 
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
+
+[tool.hatch.metadata]
+allow-direct-references = true
 
 [tool.hatch.build.targets.wheel]
 packages = ["custom_components"]

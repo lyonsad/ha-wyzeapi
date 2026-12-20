@@ -10,6 +10,16 @@
             "unknown": "Неизвестная ошибка"
         },
         "step": {
+            "reconfigure": {
+                "title": "Обновить учётные данные Wyze",
+                "description": "Используйте ту же учётную запись Wyze. Введите текущий пароль, идентификатор и ключ API.",
+                "data": {
+                    "username": "Логин",
+                    "password": "Пароль",
+                    "key_id": "Key ID",
+                    "api_key": "API key"
+                }
+            },
             "user": {
                 "data": {
                     "host": "Хост",

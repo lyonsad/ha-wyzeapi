@@ -47,8 +47,8 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         self.client: Wyzeapy | None = None
         self.user_params = {}
 
-    def _reauth_entry_or_none(self) -> ConfigEntry | None:
-        """Return the config entry being reauthenticated, if it still exists."""
+    def _target_entry_or_none(self) -> ConfigEntry | None:
+        """Return the config entry being updated, if it still exists."""
         entry_id = self.context.get("entry_id")
         if entry_id is None:
             return None
@@ -56,8 +56,11 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
     def _async_finish_auth(self) -> ConfigFlowResult:
         """Complete authentication for this flow's account."""
-        if self.source == config_entries.SOURCE_REAUTH:
-            entry = self._reauth_entry_or_none()
+        if self.source in (
+            config_entries.SOURCE_REAUTH,
+            config_entries.SOURCE_RECONFIGURE,
+        ):
+            entry = self._target_entry_or_none()
             if entry is None or entry.domain != DOMAIN:
                 return self.async_abort(reason="reauth_entry_missing")
             if entry.data.get(CONF_USERNAME) != self.user_params[CONF_USERNAME]:
@@ -72,16 +75,37 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             return self.async_abort(reason="already_configured")
         return self.async_create_entry(title="", data=self.user_params)
 
+    async def async_step_reconfigure(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Update credentials without replacing the existing config entry."""
+        entry = self._target_entry_or_none()
+        if entry is None or entry.domain != DOMAIN:
+            return self.async_abort(reason="reauth_entry_missing")
+        return await self._async_credentials_step("reconfigure", user_input)
+
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         """Handle the initial step."""
+        return await self._async_credentials_step("user", user_input)
+
+    async def _async_credentials_step(
+        self, step_id: str, user_input: dict[str, Any] | None
+    ) -> ConfigFlowResult:
         if user_input is None:
             return self.async_show_form(
-                step_id="user", data_schema=STEP_USER_DATA_SCHEMA
+                step_id=step_id, data_schema=STEP_USER_DATA_SCHEMA
             )
 
         errors = {}
+        if self.source == config_entries.SOURCE_RECONFIGURE:
+            entry = self._target_entry_or_none()
+            if entry is None or entry.domain != DOMAIN:
+                return self.async_abort(reason="reauth_entry_missing")
+            if entry.data.get(CONF_USERNAME) != user_input[CONF_USERNAME]:
+                return self.async_abort(reason="wrong_account")
+
         self.user_params = dict(user_input)
         if self.client is None:
             self.client = await Wyzeapy.create()
@@ -106,14 +130,19 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             return self._async_finish_auth()
 
         return self.async_show_form(
-            step_id="user", data_schema=STEP_USER_DATA_SCHEMA, errors=errors
+            step_id=step_id, data_schema=STEP_USER_DATA_SCHEMA, errors=errors
         )
 
     async def async_step_2fa(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         if self.client is None:
-            return await self.async_step_user()
+            return await self._async_credentials_step(
+                "reconfigure"
+                if self.source == config_entries.SOURCE_RECONFIGURE
+                else "user",
+                None,
+            )
         if user_input is None:
             return self.async_show_form(step_id="2fa", data_schema=STEP_2FA_DATA_SCHEMA)
 
@@ -143,7 +172,7 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
     async def async_step_reauth(self, user_input=None):
         """Perform reauth upon an API authentication error."""
-        entry = self._reauth_entry_or_none()
+        entry = self._target_entry_or_none()
         if entry is None or entry.domain != DOMAIN:
             return self.async_abort(reason="reauth_entry_missing")
         return await self.async_step_user()

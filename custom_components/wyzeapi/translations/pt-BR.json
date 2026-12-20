@@ -12,6 +12,16 @@
             "unknown": "Erro inesperado"
         },
         "step": {
+            "reconfigure": {
+                "title": "Atualizar credenciais do Wyze",
+                "description": "Use a mesma conta Wyze. Informe a senha atual, o ID da chave e a chave da API.",
+                "data": {
+                    "username": "Nome de usuário",
+                    "password": "Senha",
+                    "key_id": "Key ID",
+                    "api_key": "API key"
+                }
+            },
             "user": {
                 "title": "Coloque as credenciais de login do Wyze",
                 "data": {

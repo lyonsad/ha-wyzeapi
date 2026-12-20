@@ -19,6 +19,7 @@ from homeassistant.helpers.entity import DeviceInfo
 from homeassistant.helpers.entity_registry import EntityCategory
 
 from .const import CONF_CLIENT, DOMAIN, RESET_BUTTON_PRESSED
+from .scale import SCALE_COORDINATORS, WyzeScaleRefreshButton
 from .token_manager import token_exception_handler
 
 _LOGGER = logging.getLogger(__name__)
@@ -74,6 +75,11 @@ async def async_setup_entry(
     )
 
     async_add_entities(buttons, True)
+    coordinators = hass.data[DOMAIN][config_entry.entry_id].get(SCALE_COORDINATORS, [])
+    if coordinators:
+        async_add_entities(
+            [WyzeScaleRefreshButton(scale) for scale in coordinators], False
+        )
 
 
 class WyzeIrrigationZoneButton(ButtonEntity):

@@ -141,6 +141,11 @@ async def test_device_list_is_fetched_before_platforms_set_up() -> None:
     client = make_client()
     client.unique_device_ids = unique_device_ids()
     client.hms_service = hms_service()
+
+    async def scale_service():
+        return SimpleNamespace(get_scales=AsyncMock(return_value=[]))
+
+    client.scale_service = scale_service()
     hass = SimpleNamespace(
         data={},
         config_entries=SimpleNamespace(

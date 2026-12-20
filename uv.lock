@@ -880,7 +880,7 @@ wheels = [
 
 [[package]]
 name = "ha-wyzeapi"
-version = "0.1.44"
+version = "0.1.45"
 source = { editable = "." }
 dependencies = [
     { name = "homeassistant" },
@@ -906,7 +906,7 @@ dev = [
 requires-dist = [
     { name = "homeassistant", specifier = ">=2026.11.0" },
     { name = "websockets" },
-    { name = "wyzeapy", specifier = ">=0.9.3,<0.10.0" },
+    { name = "wyzeapy", git = "https://github.com/lyonsad/wyzeapy.git?rev=05cff779c51eca2f39ebe6abce6627a8b9c917e6" },
 ]
 
 [package.metadata.requires-dev]
@@ -2337,17 +2337,13 @@ wheels = [
 
 [[package]]
 name = "wyzeapy"
-version = "0.9.3"
-source = { registry = "https://pypi.org/simple" }
+version = "0.9.3+lyons.scale1"
+source = { git = "https://github.com/lyonsad/wyzeapy.git?rev=05cff779c51eca2f39ebe6abce6627a8b9c917e6#05cff779c51eca2f39ebe6abce6627a8b9c917e6" }
 dependencies = [
     { name = "aiodns" },
     { name = "aiohttp" },
     { name = "certifi" },
     { name = "pycryptodome" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/24/73/32d5e29d3073e84a7a8dc9ecc6ce0a8ef5e746097e8ba57c7327e4c6e00f/wyzeapy-0.9.3.tar.gz", hash = "sha256:e667d65ee3eaca8750f7e1a10f75bd8fa11ae340b0f6725ebee154717bd513df", size = 666447, upload-time = "2026-12-03T01:42:11.306Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/58/92/9cec237407eaaae652f54fcf81df780e82303fa75a76f3c0c6aca6a53e7a/wyzeapy-0.9.3-py3-none-any.whl", hash = "sha256:ffda95ff809f324197f391c645b1739b06ea17a5126457f1011dfbf07ca16ea3", size = 56664, upload-time = "2026-12-03T01:42:10.388Z" },
 ]
 
 [[package]]

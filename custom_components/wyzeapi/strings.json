@@ -15,6 +15,16 @@
           "password": "Wyze or 3rd party OAuth password"
         }
       },
+      "reconfigure": {
+        "title": "Update Wyze credentials",
+        "description": "Use the same Wyze account. Enter the current password, Key ID, and API key.",
+        "data": {
+          "username": "[%key:common::config_flow::data::username%]",
+          "password": "[%key:common::config_flow::data::password%]",
+          "key_id": "[%key:common::config_flow::data::key_id%]",
+          "api_key": "[%key:common::config_flow::data::api_key%]"
+        }
+      },
       "2fa": {
         "title": "[%key:common::config_flow::data::title%]",
         "data": {

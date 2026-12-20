@@ -45,6 +45,7 @@ from .const import (
     LOCK_UPDATED,
     RESET_BUTTON_PRESSED,
 )
+from .scale import SCALE_COORDINATORS, SCALE_METRICS, WyzeScaleSensor
 from .token_manager import token_exception_handler
 
 _LOGGER = logging.getLogger(__name__)
@@ -119,6 +120,32 @@ async def async_setup_entry(
         )
 
     async_add_entities(sensors, True)
+
+    scale_sensors = []
+    for coordinator in hass.data[DOMAIN][config_entry.entry_id].get(
+        SCALE_COORDINATORS, []
+    ):
+        # Include previously registered profiles even if the cloud has no data yet.
+        prefix = f"{coordinator.scale.mac}."
+        members: set[str] = set()
+        registry = er.async_get(hass)
+        for entity in er.async_entries_for_config_entry(
+            registry, config_entry.entry_id
+        ):
+            if entity.domain != "sensor" or not entity.unique_id.startswith(prefix):
+                continue
+            member_id, _, metric = entity.unique_id[len(prefix) :].rpartition(".")
+            if member_id and any(metric == desc.key for desc in SCALE_METRICS):
+                members.add(member_id)
+        coordinator.tracked_members.update(members)
+        await coordinator.async_refresh()
+        members.update(coordinator.data or {})
+        coordinator.tracked_members.update(members)
+        for member_id in sorted(members):
+            for metric in SCALE_METRICS:
+                scale_sensors.append(WyzeScaleSensor(coordinator, member_id, metric))
+    if scale_sensors:
+        async_add_entities(scale_sensors, False)
 
 
 class WyzeLockBatterySensor(SensorEntity):

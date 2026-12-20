@@ -415,3 +415,57 @@ async def test_import_accepts_initial_yaml_data(env, existing, mfa):
             **data,
             **(tokens(data[CONF_USERNAME]) if mfa else {}),
         }
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("mfa", [False, True])
+async def test_reconfigure_updates_only_selected_entry_and_preserves_identity(env, mfa):
+    first = add_entry(env, "first@example.com")
+    username = "second@example.com"
+    target = add_entry(env, username, unrelated_data="keep", **tokens(username))
+    entry_id = target.entry_id
+    before = dict(target.data)
+    new = credentials(username, "mfa" if mfa else "new")
+    new[API_KEY] = "replacement-key"
+    new[KEY_ID] = "replacement-key-id"
+    result = await start(env, "reconfigure", entry_id=entry_id)
+    assert result["step_id"] == "reconfigure"
+    assert dict(target.data) == before
+    result = await authenticate(env, result, new, mfa=mfa)
+    assert result["reason"] == "reconfigure_successful"
+    assert dict(target.data) == {
+        **new,
+        "unrelated_data": "keep",
+        **(tokens(username) if mfa else {}),
+    }
+    assert target.entry_id == entry_id
+    assert dict(target.options) == {"unrelated_option": True}
+    assert dict(first.data) == credentials("first@example.com")
+    assert len(env.hass.config_entries.async_entries(DOMAIN)) == 2
+    env.reload.assert_awaited_once_with(entry_id)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("username", "password", "reason"),
+    [
+        ("another@example.com", "password", "wrong_account"),
+        ("account@example.com", "invalid", "invalid_auth"),
+        ("account@example.com", "rate_limited", "rate_limited"),
+    ],
+)
+async def test_reconfigure_failure_does_not_replace_credentials(
+    env, username, password, reason
+):
+    target = add_entry(env, "account@example.com", **tokens("account@example.com"))
+    original = dict(target.data)
+    result = await start(env, "reconfigure", entry_id=target.entry_id)
+    result = await authenticate(env, result, credentials(username, password))
+    if reason == "wrong_account":
+        assert result["reason"] == reason
+        assert not env.clients
+    else:
+        assert result["step_id"] == "reconfigure"
+        assert result["errors"] == {"base": reason}
+    assert dict(target.data) == original
+    env.reload.assert_not_called()

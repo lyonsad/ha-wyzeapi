@@ -29,6 +29,7 @@ from .const import (
     API_KEY,
 )
 from .coordinator import WyzeLockBoltCoordinator
+from .scale import SCALE_COORDINATORS, ScaleCoordinator, is_scale_model
 from .token_manager import TokenManager
 
 PLATFORMS = [
@@ -145,6 +146,13 @@ async def async_setup_entry(hass: HomeAssistant, config_entry: ConfigEntry) -> b
         # from wyzeapy's cache instead of each calling Wyze.
         mac_addresses = await client.unique_device_ids
         hms_service = await client.hms_service
+        scale_service = await client.scale_service
+        scales = await scale_service.get_scales()
+        hass.data[DOMAIN][config_entry.entry_id][SCALE_COORDINATORS] = [
+            ScaleCoordinator(hass, config_entry, scale_service, scale)
+            for scale in scales
+        ]
+        mac_addresses.update(scale.mac for scale in scales)
     except ClientConnectorError as e:
         raise ConfigEntryNotReady("Unable to reach Wyze due to network issues.") from e
     except RateLimitError as e:
@@ -182,7 +190,7 @@ async def async_setup_entry(hass: HomeAssistant, config_entry: ConfigEntry) -> b
             # domain has to remain here. If it is removed the integration will remove all entities for not being in
             # the mac address list each boot.
             domain, mac = identifier
-            if mac not in mac_addresses:
+            if mac not in mac_addresses and not is_scale_model(device.model):
                 _LOGGER.warning(
                     "%s is not in the mac_addresses list, removing the entry", mac
                 )
